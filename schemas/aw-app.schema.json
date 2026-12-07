@@ -685,6 +685,12 @@
               },
               "label": {
                 "type": "string"
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535,
+                "description": "Container port the route is served on, when it is not the app's main surface."
               }
             },
             "additionalProperties": false
