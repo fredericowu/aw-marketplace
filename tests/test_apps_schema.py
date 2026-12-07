@@ -43,3 +43,20 @@ def test_resource_estimate_accepts_categories_and_human_sizes():
 def test_resource_estimate_rejects_explanatory_suffixes():
     with pytest.raises(jsonschema.ValidationError):
         validate({"cpu": "medium", "memory": "~500 MB", "disk": "~500 MB (prebuilt image)"})
+
+
+APP_SCHEMA = json.loads((ROOT / "schemas" / "aw-app.schema.json").read_text())
+
+
+def _doctor_item_schema():
+    return APP_SCHEMA["properties"]["contributes"]["properties"]["doctor"]["items"]
+
+
+def test_doctor_item_accepts_integer_port():
+    jsonschema.validate({"route": "/doctor", "label": "x", "port": 8765}, _doctor_item_schema())
+
+
+@pytest.mark.parametrize("port", ["8765", 0, 70000, 1.5])
+def test_doctor_item_rejects_bad_port(port):
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({"route": "/doctor", "port": port}, _doctor_item_schema())
