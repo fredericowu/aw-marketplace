@@ -281,3 +281,34 @@ def test_declarative_settings_window_passes_without_component_legs(tmp_path):
 def test_settings_panel_without_window_key_passes(tmp_path):
     result = run_validate(make_settings_app(tmp_path, window=None))
     assert result.returncode == 0, result.stderr
+
+
+def _chrome_manifest(tmp_path, chrome):
+    manifest_path = tmp_path / "aw-app.json"
+    manifest_path.write_text(json.dumps({
+        "manifest_version": 1,
+        "id": "fixture-app",
+        "name": "Fixture App",
+        "version": "0.1.0",
+        "tier": "inprocess",
+        "runtime": {"python": ">=3.11", "entrypoint": "fixture:Plugin"},
+        "permissions": [],
+        "contributes": {"window_chrome": chrome},
+    }))
+    return manifest_path
+
+
+def test_window_chrome_opt_out_is_accepted(tmp_path):
+    result = run_validate(_chrome_manifest(tmp_path, {"open_in_new_window": False}))
+    assert result.returncode == 0, result.stderr
+
+
+def test_window_chrome_typo_is_rejected(tmp_path):
+    result = run_validate(_chrome_manifest(tmp_path, {"open_in_new_windows": False}))
+    assert result.returncode != 0
+    assert "open_in_new_windows" in result.stdout + result.stderr
+
+
+def test_window_chrome_non_boolean_is_rejected(tmp_path):
+    result = run_validate(_chrome_manifest(tmp_path, {"open_in_new_window": "false"}))
+    assert result.returncode != 0
