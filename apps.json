@@ -1508,6 +1508,28 @@
         "memory": "~512 MB",
         "disk": "~1 GB"
       }
+    },
+    {
+      "id": "browser-streamer",
+      "name": "Browser Streamer",
+      "description": "Put any web page on YouTube Live. Point it at a URL, store your stream key in Secrets, and it broadcasts the page around the clock: it reloads the page on a timer you choose, starts by itself when the workspace comes up, and recovers on its own when the browser or the connection drops. Start, stop and check it from the command line.",
+      "repo": "tekflox/aw-app-browser-streamer",
+      "ref": "v0.2.0",
+      "version": "0.2.0",
+      "icon": "plug",
+      "category": "dev-tools",
+      "tags": [
+        "browser",
+        "streamer"
+      ],
+      "has_config": true,
+      "bootstrap": false,
+      "publisher": "TekFlox",
+      "resource_estimate": {
+        "cpu": "high",
+        "memory": "~1 GB",
+        "disk": "~1 GB"
+      }
     }
   ]
 }
