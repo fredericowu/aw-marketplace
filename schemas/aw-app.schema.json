@@ -670,6 +670,16 @@
             }
           }
         },
+        "window_chrome": {
+          "type": "object",
+          "description": "App-level window chrome switches. `open_in_new_window: false` removes the generic 'Open in new window' titlebar action from every window of this app (default true: any window whose whole body is one iframe under /api/apps/<id>/ gets the button).",
+          "additionalProperties": false,
+          "properties": {
+            "open_in_new_window": {
+              "type": "boolean"
+            }
+          }
+        },
         "doctor": {
           "type": "array",
           "description": "Self-checks this app offers to `aw-workspace-cli doctor`. Each entry names a mount-relative GET route on the app's own surface that answers {\"ok\": bool, ...}. Core cannot know what 'degraded' means for an app it was never built against, so the app answers for itself.",
