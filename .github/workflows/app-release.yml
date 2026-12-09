@@ -36,14 +36,6 @@ on:
         type: string
         required: false
         default: "fredericowu/aw-marketplace"
-      python_version:
-        description: >-
-          Python used to run the app's own tests before the bump. Default 3.11
-          (unchanged for every existing caller); an app whose pinned
-          requirements need a newer Python (aw-app-dj: numpy 2.5.5) passes it.
-        type: string
-        required: false
-        default: "3.11"
     secrets:
       MARKETPLACE_SYNC_TOKEN:
         description: "PAT (repo scope) used to push/PR into the catalog repo."
