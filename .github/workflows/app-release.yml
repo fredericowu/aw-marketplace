@@ -16,6 +16,15 @@ on:
         type: string
         required: false
         default: ""
+      python_version:
+        description: >-
+          Python used to run the app's tests before the bump. Defaults to 3.11,
+          the version every existing caller was written against; an app whose
+          pinned requirements need a newer one (e.g. numpy 2.5 needs 3.12)
+          passes it here.
+        type: string
+        required: false
+        default: "3.11"
       catalog_repo:
         description: >-
           Catalog repo to sync the entry into. Defaults to the PUBLIC
