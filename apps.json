@@ -1536,8 +1536,8 @@
       "name": "DJ",
       "description": "A DJ for your workspace. One authenticated window, Agents FM: listen to the station live, see what is on air and next, queue cleared songs, and browse the library with source, provenance, previews and operator clearance. Four offline music engines (Csound, Python, Strudel, SuperCollider), four seed songs, a mixer and HLS station; the DJ agent takes requests through its own tools. Nothing airs without an operator's click: auto-clear is off.",
       "repo": "fredericowu/aw-app-dj",
-      "ref": "v0.4.0",
-      "version": "0.4.0",
+      "ref": "v0.5.0",
+      "version": "0.5.0",
       "icon": "plug",
       "category": "dev-tools",
       "tags": [
