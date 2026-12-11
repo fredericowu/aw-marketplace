@@ -1557,8 +1557,8 @@
       "name": "OBS Studio Streamer",
       "description": "Run a smooth, GPU-rendered 1080p YouTube live stream from a linked Mac. Installs and supervises OBS Studio on the Mac, checks that the stream is really sending, and reports what is wrong when it is not.",
       "repo": "tekflox/aw-app-obs-studio",
-      "ref": "v0.4.0",
-      "version": "0.4.0",
+      "ref": "v0.5.0",
+      "version": "0.5.0",
       "icon": "plug",
       "category": "dev-tools",
       "tags": [
