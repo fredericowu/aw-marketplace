@@ -1573,6 +1573,27 @@
         "memory": "low",
         "disk": "low"
       }
+    },
+    {
+      "id": "filesystem",
+      "name": "Filesystem",
+      "description": "Read-only named remote folders (SFTP, FTP/FTPS, S3-compatible, SMB2/3) mounted with rclone FUSE under a shared root. Settings > Filesystem creates, tests, mounts, unmounts and removes definitions; credentials stay in the workspace vault; running consumers and workspace agents read the mounts at /workspace-remote/<name>.",
+      "repo": "tekflox/aw-app-filesystem",
+      "ref": "v0.2.0",
+      "version": "0.2.0",
+      "icon": "plug",
+      "category": "dev-tools",
+      "tags": [
+        "filesystem"
+      ],
+      "has_config": true,
+      "bootstrap": false,
+      "publisher": "TekFlox",
+      "resource_estimate": {
+        "cpu": "low",
+        "memory": "~200 MB",
+        "disk": "~100 MB"
+      }
     }
   ]
 }
