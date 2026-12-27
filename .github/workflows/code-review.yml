@@ -1,0 +1,62 @@
+name: Devteam Code Review
+
+# Thin caller for the shared Dev Team review -> merge loop, copied from
+# tekflox/aw-app-template's code-review.yml (same @master pin, same inputs).
+# Read the header of fredericowu/aw-shared-workflows'
+# code-review-reusable.yml for the lifecycle, the gate and the secrets.
+#
+# ── COST SCOPING: catalog-sync PRs are never reviewed ─────────────────────
+# Most PRs on this repo are automated catalog syncs opened by app-release.yml
+# from each app repo, on head branches named `sync/<app>` ("chore(sync): <app>
+# -> vX.Y.Z"). They are authored by the same `fredericowu` identity as human
+# and agent PRs, so the author cannot tell them apart; the head branch can.
+# The job-level `if` below skips the whole reusable call (no paid review, no
+# gate, no merge attempt) when the PR's head branch, or the head branch of the
+# `workflow_run` that woke this file, starts with `sync/`. Those PRs keep
+# their existing path (Validate + app-release's own merge).
+#
+# `issue_comment` events carry no head branch, so a deliberate `/aw-review` on
+# a sync PR still runs; the shared gate ignores non-command comments before
+# any paid step.
+#
+# ── ONE TRAP ──────────────────────────────────────────────────────────────
+# `issue_comment` and `workflow_run` always run the DEFAULT BRANCH's copy of
+# this file, so the PR that adds it cannot exercise those paths.
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize, closed]
+  issue_comment:
+    types: [created]
+  # This repo's own CI, by its `name:` (`.github/workflows/validate.yml`
+  # starts with `name: Validate`). Renaming it silently stops the event.
+  workflow_run:
+    workflows: ["Validate"]
+    types: [completed]
+
+concurrency:
+  group: code-review-${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: >-
+      !startsWith(github.event.pull_request.head.ref || github.event.workflow_run.head_branch || '', 'sync/')
+    uses: fredericowu/aw-shared-workflows/.github/workflows/code-review-reusable.yml@master
+    with:
+      # validate.yml's job id, the check that must pass before merge.
+      ci_check_name: validate-apps-json
+      agent_slug: code-reviewer-pipeline
+      lifecycle: v2
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      statuses: write
+      checks: read
+      actions: read
+    # Passed by name, never `secrets: inherit` (see the template's note).
+    secrets:
+      AW_CODEREVIEW_V1_KEY: ${{ secrets.AW_CODEREVIEW_V1_KEY }}
+      AW_DEVTEAM_MERGE_TOKEN: ${{ secrets.AW_DEVTEAM_MERGE_TOKEN }}
+      AW_DEVTEAM_EVENT_SECRET: ${{ secrets.AW_DEVTEAM_EVENT_SECRET }}
