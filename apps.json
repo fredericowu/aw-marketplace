@@ -1600,8 +1600,8 @@
       "name": "Audio & Video Tools",
       "description": "ffmpeg-based audio and video tools for agents, served over MCP (av_* tools): probe, transcode, extract audio, mux, trim, concat, scale/crop, overlay and keying, frame extract, background replace. Ships its own pinned static ffmpeg (no host install). Paths are confined to the workspace .tmp/ and mapped folders.",
       "repo": "fredericowu/aw-app-audio-video-tools",
-      "ref": "v0.4.0",
-      "version": "0.4.0",
+      "ref": "v0.5.0",
+      "version": "0.5.0",
       "icon": "plug",
       "category": "dev-tools",
       "tags": [
