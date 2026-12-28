@@ -1598,10 +1598,10 @@
     {
       "id": "audio-video-tools",
       "name": "Audio & Video Tools",
-      "description": "ffmpeg-based audio and video tools for agents, served over MCP (av_* tools): probe, transcode, extract audio, mux, trim, concat, scale/crop, overlay and keying, frame extract, background replace. Ships its own pinned static ffmpeg (no host install). Paths are confined to the workspace .tmp/ and mapped folders.",
+      "description": "ffmpeg-based audio and video tools for agents, served over MCP (av_* tools): probe, transcode, extract audio, mux, trim, concat, scale/crop, overlay and keying, frame extract, background replace, plus Veo video generation through the Gemini API (av_veo_*). Ships its own pinned static ffmpeg (no host install). Paths are confined to the workspace .tmp/ and mapped folders.",
       "repo": "fredericowu/aw-app-audio-video-tools",
-      "ref": "v0.6.0",
-      "version": "0.6.0",
+      "ref": "v0.7.0",
+      "version": "0.7.0",
       "icon": "plug",
       "category": "dev-tools",
       "tags": [
