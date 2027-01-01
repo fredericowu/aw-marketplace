@@ -65,8 +65,64 @@ on:
         required: false
 
 jobs:
+  # Docs-only guard. aw-app-architecture's md_export commits generated docs to
+  # docs/architecture/<slug>.md in ~65 app repos; without this every such push
+  # cut a new app version. The release is skipped ONLY when the event is a push
+  # and every changed path is under docs/architecture/ (the generated
+  # md_export output; other docs/ files can be published content, e.g.
+  # docs/AGENTS-block.md). The classification
+  # lives in scripts/classify_release_paths.py (unit-tested) and is one-sided:
+  # workflow_dispatch, a new branch (all-zero `before`), a failed/missing/
+  # truncated compare lookup, an empty diff, or any error all mean RELEASE.
+  # `release` is gated with `!cancelled()` so that even if this job itself
+  # fails, release still runs (fail open).
+  changes:
+    runs-on: ${{ fromJSON((startsWith(github.repository, 'tekflox/') || vars.AW_RUNNER == 'aw-baremetal') && '["self-hosted","aw-baremetal"]' || '"ubuntu-24.04"') }}
+    permissions:
+      contents: read
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    steps:
+      - name: Checkout the classifier script
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: fredericowu/aw-marketplace
+          sparse-checkout: scripts/classify_release_paths.py
+          path: _marketplace
+      - name: Classify changed paths (docs-only?)
+        id: classify
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          APP_REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          FAILED=""
+          PATHS="${RUNNER_TEMP}/changed-paths.txt"
+          : > "$PATHS"
+          if [ "$EVENT_NAME" = "push" ] && [ -n "$BEFORE" ] && [ -n "${BEFORE//0/}" ]; then
+            # Compare API: needs no history on the runner, so a shallow
+            # checkout / force push / missing `before` sha cannot break it (a
+            # missing sha is a 404 -> FAILED -> release). Both the new and the
+            # previous name count, so a rename out of docs/ is a code change.
+            gh api --paginate "repos/${APP_REPO}/compare/${BEFORE}...${AFTER}" \
+              --jq '.files[] | .filename, (.previous_filename // empty)' > "$PATHS" || FAILED="--fetch-failed"
+          fi
+          python3 _marketplace/scripts/classify_release_paths.py \
+            --event "$EVENT_NAME" --before "$BEFORE" --paths-file "$PATHS" $FAILED \
+            | tee "${RUNNER_TEMP}/classify.out" || true
+          grep -E '^docs_only=(true|false)$' "${RUNNER_TEMP}/classify.out" >> "$GITHUB_OUTPUT" \
+            || echo "docs_only=false" >> "$GITHUB_OUTPUT"
+
   release:
-    if: ${{ !contains(github.event.head_commit.message, '[skip release]') }}
+    needs: changes
+    # !cancelled() lets this job run even when `changes` failed (fail open);
+    # it is skipped only on an explicit docs_only=true or [skip release].
+    if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[skip release]') && needs.changes.outputs.docs_only != 'true' }}
     # Runner derived from the CALLER's owner, not an input. `github.repository`
     # resolves to the caller repo inside a called workflow — the auto-merge gate
     # at the bottom of this file has relied on exactly that for months, so the
