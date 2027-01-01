@@ -68,7 +68,9 @@ jobs:
   # Docs-only guard. aw-app-architecture's md_export commits generated docs to
   # docs/architecture/<slug>.md in ~65 app repos; without this every such push
   # cut a new app version. The release is skipped ONLY when the event is a push
-  # and every changed path is under the top-level docs/. The classification
+  # and every changed path is under docs/architecture/ (the generated
+  # md_export output; other docs/ files can be published content, e.g.
+  # docs/AGENTS-block.md). The classification
   # lives in scripts/classify_release_paths.py (unit-tested) and is one-sided:
   # workflow_dispatch, a new branch (all-zero `before`), a failed/missing/
   # truncated compare lookup, an empty diff, or any error all mean RELEASE.

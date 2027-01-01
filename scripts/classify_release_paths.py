@@ -24,9 +24,20 @@ ZERO_SHA = "0" * 40
 MAX_TRUSTED_FILES = 2999
 
 
+# Only the generated architecture docs (aw-app-architecture md_export writes
+# docs/architecture/<slug>.md) are non-shipping. Other files under docs/ can be
+# published content: e.g. contributes.agents_md.path = docs/AGENTS-block.md in
+# kb/codegraph/agents-platform-runners/mcp-gateway, so editing them MUST release.
+DOCS_PREFIX = "docs/architecture/"
+
+
 def is_docs_path(path: str) -> bool:
-    """True only for a path strictly inside the top-level docs/ directory."""
-    return path.startswith("docs/") and len(path) > len("docs/") and ".." not in path.split("/")
+    """True only for a path strictly inside docs/architecture/."""
+    return (
+        path.startswith(DOCS_PREFIX)
+        and len(path) > len(DOCS_PREFIX)
+        and ".." not in path.split("/")
+    )
 
 
 def classify(
@@ -52,7 +63,7 @@ def classify(
     outside = [p for p in cleaned if not is_docs_path(p)]
     if outside:
         return False, f"non-docs path changed ({outside[0]}): releasing"
-    return True, f"all {len(cleaned)} changed path(s) are under docs/"
+    return True, f"all {len(cleaned)} changed path(s) are under docs/architecture/"
 
 
 def main(argv: list[str] | None = None) -> int:
